@@ -1,0 +1,33 @@
+name: "send email after workflow"
+
+on:
+    workflow_dispatch:
+
+jobs:
+  send_email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v3
+
+      - name: "steup python environment"
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: "Install dependencies"
+        run: |
+          python -m pip install --upgrade pip
+          pip install smtplib email
+
+      - name: "send email by executing python script"
+        run: python script.py 
+        env:
+          WORKFLOW_NAME: ${{ github.workflow}}
+          REPO_NAME: ${{ github.repository}}
+          WORKFLOW_RUN_ID: ${{ github.run_id}}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          SENDER_PASSWORD: ${{ secrets.SENDER_PASSWORD }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+
+        
